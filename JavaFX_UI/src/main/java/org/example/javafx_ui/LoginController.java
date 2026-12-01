@@ -60,6 +60,11 @@ public class LoginController {
     }
 
     @FXML
+    private void goToMainMenu(ActionEvent event) {
+        switchScene(event, "/org/fxml/javafx_ui/mainmenu.fxml");
+    }
+
+    @FXML
     private void goToRegister(ActionEvent event) {
         switchScene(event, "/org/fxml/javafx_ui/register.fxml");
     }

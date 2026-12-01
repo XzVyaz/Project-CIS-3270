@@ -17,7 +17,7 @@ public class Application extends javafx.application.Application {
         // Load the FXML from its new location
         FXMLLoader loader = new FXMLLoader(
                 Application.class.getResource(
-                        "/org/fxml/javafx_ui/login.fxml"
+                        "/org/fxml/javafx_ui/mainmenu.fxml"
                 )
         );
 

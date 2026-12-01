@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="TOP_CENTER" spacing="8.0" style="-fx-background-color: WHITE;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.RegisterController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <Label style="-fx-font-size: 22px; -fx-font-weight: bold;" text="Create Account" />
+
+    <TextField fx:id="firstNameField" maxWidth="300.0" promptText="First Name" />
+    <TextField fx:id="lastNameField" maxWidth="300.0" promptText="Last Name" />
+    <TextField fx:id="addressField" maxWidth="300.0" promptText="Address" />
+    <TextField fx:id="zipField" maxWidth="300.0" promptText="Zip (5 digits)" />
+    <TextField fx:id="stateField" maxWidth="300.0" promptText="State (e.g. GA)" />
+    <TextField fx:id="usernameField" maxWidth="300.0" promptText="Username" />
+    <PasswordField fx:id="passwordField" maxWidth="300.0" promptText="Password" />
+    <TextField fx:id="emailField" maxWidth="300.0" promptText="Email" />
+    <TextField fx:id="ssnField" maxWidth="300.0" promptText="SSN (9 digits)" />
+    <TextField fx:id="questionField" maxWidth="300.0" promptText="Security Question" />
+    <TextField fx:id="answerField" maxWidth="300.0" promptText="Security Answer" />
+
+    <Button maxWidth="300.0" onAction="#handleRegister" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Register" />
+    <Button maxWidth="300.0" onAction="#goToMainMenu" text="Back to Main Menu" />
+</VBox>
