@@ -10,6 +10,7 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="GitHubProject" target="21" />
       <module name="javafx" target="21" />
     </bytecodeTargetLevel>
   </component>
