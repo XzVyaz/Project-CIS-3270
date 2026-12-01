@@ -1,57 +1,136 @@
-
 package org.example.javafx_ui;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Optional;
 
 public class LoginController {
 
     @FXML
-    private void handleLogin() {
-        // Database login functionality later
+    private TextField usernameField;
+
+    @FXML
+    private PasswordField passwordField;
+
+    // Composition: LoginController uses ReservationDAO
+    private final ReservationDAO dao = new ReservationDAO();
+
+    @FXML
+    private void handleLogin(ActionEvent event) {
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText().trim();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Missing Fields", "Please enter both your username and password.");
+            return;
+        }
+
+        User loggedInUser = dao.loginUser(username, password);
+
+        if (loggedInUser == null) {
+            showAlert(Alert.AlertType.ERROR, "Login Failed", "Invalid username or password. Please register first if you do not have an account.");
+        } else {
+            UserSession.setCurrentUser(loggedInUser);
+
+            if (loggedInUser instanceof Admin) {
+                showAlert(Alert.AlertType.INFORMATION, "Admin Login", "Welcome, Admin " + loggedInUser.getFirstName() + "!");
+                // Uncomment once dashboard.fxml is created:
+                // switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
+            } else {
+                showAlert(Alert.AlertType.INFORMATION, "Customer Login", "Welcome back, " + loggedInUser.getFirstName() + "!");
+                // Uncomment once dashboard.fxml is created:
+                // switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
+            }
+        }
     }
 
     @FXML
-    private void goToRegister(ActionEvent event)
-            throws IOException {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/org/fxml/javafx_ui/register.fxml"
-                )
-        );
-
-        Scene scene = new Scene(loader.load());
-
-        Stage stage = (Stage)
-                ((Node) event.getSource())
-                        .getScene().getWindow();
-
-        stage.setScene(scene);
+    private void goToRegister(ActionEvent event) {
+        switchScene(event, "/org/fxml/javafx_ui/register.fxml");
     }
 
     @FXML
-    private void goToForgotPassword(ActionEvent event)
-            throws IOException {
+    private void goToForgotPassword(ActionEvent event) {
+        TextInputDialog userDialog = new TextInputDialog();
+        userDialog.setTitle("Password Recovery");
+        userDialog.setHeaderText("Step 1: Enter your Username");
+        userDialog.setContentText("Username:");
 
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/org/fxml/javafx_ui/forgotpassword.fxml"
-                )
-        );
+        Optional<String> usernameResult = userDialog.showAndWait();
+        if (usernameResult.isEmpty() || usernameResult.get().trim().isEmpty()) {
+            return;
+        }
+        String username = usernameResult.get().trim();
 
-        Scene scene = new Scene(loader.load());
+        String question = getSecurityQuestionForUser(username);
+        if (question == null) {
+            showAlert(Alert.AlertType.ERROR, "User Not Found", "No account found with username: " + username);
+            return;
+        }
 
-        Stage stage = (Stage)
-                ((Node) event.getSource())
-                        .getScene().getWindow();
+        TextInputDialog answerDialog = new TextInputDialog();
+        answerDialog.setTitle("Password Recovery");
+        answerDialog.setHeaderText("Security Question: " + question);
+        answerDialog.setContentText("Your Answer:");
 
-        stage.setScene(scene);
+        Optional<String> answerResult = answerDialog.showAndWait();
+        if (answerResult.isPresent()) {
+            String recoveredPassword = dao.recoverPassword(username, answerResult.get().trim());
+            if (recoveredPassword != null) {
+                showAlert(Alert.AlertType.INFORMATION, "Password Recovered", "Your password is: " + recoveredPassword);
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Incorrect Answer", "The security answer did not match our records.");
+            }
+        }
+    }
+
+    private String getSecurityQuestionForUser(String username) {
+        String sql = "SELECT security_question FROM users WHERE username = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getString("security_question");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error fetching security question: " + e.getMessage());
+        }
+        return null;
+    }
+
+    private void switchScene(ActionEvent event, String fxmlPath) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Parent root = loader.load();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(new Scene(root, 900, 600));
+            stage.show();
+        } catch (IOException | NullPointerException e) {
+            showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load screen: " + fxmlPath + "\nMake sure the FXML file exists.");
+        }
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
