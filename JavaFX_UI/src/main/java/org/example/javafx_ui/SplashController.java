@@ -1,0 +1,65 @@
+
+package org.example.javafx_ui;
+
+import javafx.animation.*;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import java.io.IOException;
+
+public class SplashController {
+
+    @FXML
+    private Rectangle loadingBar;
+
+    @FXML
+    private ImageView airplane;
+
+    @FXML
+    public void initialize() {
+
+        // Animate loading bar and airplane
+        Timeline timeline = new Timeline(
+
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(loadingBar.widthProperty(), 0),
+                        new KeyValue(airplane.layoutXProperty(), 85)
+                ),
+
+                new KeyFrame(Duration.seconds(3),
+                        new KeyValue(loadingBar.widthProperty(), 400),
+                        new KeyValue(airplane.layoutXProperty(), 485)
+                )
+        );
+
+        // Open login when animation finishes
+        timeline.setOnFinished(event -> {
+
+            try {
+                FXMLLoader loader = new FXMLLoader(
+                        getClass().getResource(
+                                "/org/fxml/javafx_ui/login.fxml"
+                        )
+                );
+
+                Scene loginScene = new Scene(loader.load());
+
+                Stage stage = (Stage)
+                        airplane.getScene().getWindow();
+
+                stage.setScene(loginScene);
+                stage.show();
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+
+        timeline.play();
+    }
+}
