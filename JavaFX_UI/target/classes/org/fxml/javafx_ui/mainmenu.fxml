@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: WHITE;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.MainMenuController">
+    <children>
+        <Label layoutX="200.0" layoutY="90.0" style="-fx-font-size: 30px; -fx-font-weight: bold;" text="FlightSync" />
+        <Label layoutX="190.0" layoutY="140.0" text="Book your next flight in minutes" />
+
+        <Button layoutX="175.0" layoutY="200.0" onAction="#goToLogin" prefWidth="250.0" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Login" />
+        <Button layoutX="175.0" layoutY="250.0" onAction="#goToRegister" prefWidth="250.0" text="Register" />
+    </children>
+</AnchorPane>
