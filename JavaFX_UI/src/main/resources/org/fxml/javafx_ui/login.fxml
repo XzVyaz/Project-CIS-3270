@@ -24,6 +24,7 @@
         <Button layoutX="175" layoutY="290" onAction="#goToRegister" prefWidth="250" text="Don't have an account? Register" />
 
         <Button layoutX="225" layoutY="330" onAction="#goToForgotPassword" prefWidth="150" text="Forgot Password?" />
+      <Button layoutX="225" layoutY="362" onAction="#goToMainMenu" prefWidth="150" text="Back to Main Menu" />
       <ImageView fitHeight="120.0" fitWidth="267.0" layoutX="158.0" layoutY="24.0" pickOnBounds="true" preserveRatio="true">
          <image>
             <Image url="@../../../images/LOGO.png" />
