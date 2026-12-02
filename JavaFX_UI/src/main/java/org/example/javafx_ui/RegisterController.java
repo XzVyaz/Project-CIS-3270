@@ -60,12 +60,13 @@ public class RegisterController {
                 )
         );
 
-        Scene scene = new Scene(loader.load());
+        Scene scene = new Scene(loader.load(), 600, 400);
 
         Stage stage = (Stage)
                 ((Node) event.getSource())
                         .getScene().getWindow();
 
         stage.setScene(scene);
+        stage.sizeToScene();
     }
 }

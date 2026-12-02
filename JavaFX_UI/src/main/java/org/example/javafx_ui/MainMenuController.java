@@ -28,7 +28,13 @@ public class MainMenuController {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root, 600, 400));
+            if ("/org/fxml/javafx_ui/register.fxml".equals(fxmlPath)) {
+                stage.setScene(ReponsiveScene.createScaledScene(root, 600, 650, 900, 600));
+                stage.setWidth(900);
+                stage.setHeight(600);
+            } else {
+                stage.setScene(new Scene(root, 600, 400));
+            }
             stage.show();
         } catch (IOException | NullPointerException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);

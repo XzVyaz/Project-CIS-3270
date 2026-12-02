@@ -25,8 +25,4 @@ public class Splash extends Application {
         stage.setScene(splashScene);
         stage.show();
     }
-
-    public static void main(String[] args) {
-        launch(args);
-    }
 }
