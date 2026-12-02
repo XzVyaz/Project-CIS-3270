@@ -15,7 +15,7 @@ public class Application extends javafx.application.Application {
         );
 
         stage.setTitle("FlightSync");
-        stage.setScene(new Scene(loader.load()));
+        stage.setScene(ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600));
         stage.show();
     }
 

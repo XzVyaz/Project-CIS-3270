@@ -27,7 +27,7 @@ public class ForgotPasswordController {
                 )
         );
 
-        Scene scene = new Scene(loader.load());
+        Scene scene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
         Stage stage = (Stage)
                 ((Node) event.getSource())

@@ -33,6 +33,8 @@ public class ReponsiveScene {
         viewport.widthProperty().addListener((obs, oldValue, newValue) -> updateLayout.run());
         viewport.heightProperty().addListener((obs, oldValue, newValue) -> updateLayout.run());
 
-        return new Scene(viewport, sceneWidth, sceneHeight);
+        Scene scene = new Scene(viewport, sceneWidth, sceneHeight);
+        updateLayout.run();
+        return scene;
     }
 }

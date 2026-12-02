@@ -19,7 +19,7 @@ public class Splash extends Application {
                 )
         );
 
-        Scene splashScene = new Scene(loader.load());
+        Scene splashScene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
         stage.setTitle("FlightSync");
         stage.setScene(splashScene);

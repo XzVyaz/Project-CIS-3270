@@ -47,7 +47,7 @@ public class SplashController {
                         )
                 );
 
-                Scene loginScene = new Scene(loader.load());
+                Scene loginScene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
                 Stage stage = (Stage)
                         airplane.getScene().getWindow();

@@ -60,13 +60,14 @@ public class RegisterController {
                 )
         );
 
-        Scene scene = new Scene(loader.load(), 600, 400);
+        Scene scene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
         Stage stage = (Stage)
                 ((Node) event.getSource())
                         .getScene().getWindow();
 
         stage.setScene(scene);
-        stage.sizeToScene();
+        stage.setWidth(900);
+        stage.setHeight(600);
     }
 }
