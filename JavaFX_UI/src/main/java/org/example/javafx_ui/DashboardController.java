@@ -1,0 +1,186 @@
+package org.example.javafx_ui;
+
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+
+// The screen you land on after logging in: find flights, book them, drop them, log out.
+public class DashboardController {
+
+    @FXML private Label welcomeLabel;
+    @FXML private TextField fromField;
+    @FXML private TextField toField;
+    @FXML private DatePicker datePicker;
+    @FXML private TextField timeField;
+    @FXML private ListView<String> searchList;
+    @FXML private ListView<String> bookingList;
+
+    // Composition again, same as LoginController. All the SQL lives in the DAO, not here.
+    private final ReservationDAO dao = new ReservationDAO();
+
+    // The lists on screen only hold text, so we keep the real Flight objects here.
+    // Row 3 on screen = item 3 in these lists. That's how we know what got clicked.
+    private List<Flight> searchResults = new ArrayList<>();
+    private List<Flight> myBookings = new ArrayList<>();
+
+    // JavaFX calls this by itself right after the screen loads
+    @FXML
+    public void initialize() {
+        searchList.setPlaceholder(new Label("No flights to show. Hit Search!"));
+        bookingList.setPlaceholder(new Label("You haven't booked anything yet."));
+
+        User user = UserSession.getCurrentUser();
+        if (user != null) {
+            welcomeLabel.setText("Welcome, " + user.getFirstName() + "!");
+            // Pulled from the database, so bookings from last time are still here
+            loadBookings();
+        }
+    }
+
+    @FXML
+    private void handleSearch() {
+        // Time is optional. If they typed one, make sure it's readable before bothering the database.
+        LocalTime afterTime = null;
+        String timeText = timeField.getText().trim();
+        if (!timeText.isEmpty()) {
+            try {
+                afterTime = LocalTime.parse(timeText);
+            } catch (DateTimeParseException e) {
+                showAlert(Alert.AlertType.WARNING, "Invalid Time", "Use 24 hour time like 09:30 or 17:00.");
+                return;
+            }
+        }
+
+        runSearch(afterTime);
+
+        if (searchResults.isEmpty()) {
+            showAlert(Alert.AlertType.INFORMATION, "No Results", "No flights matched your search.");
+        }
+    }
+
+    // Split out from handleSearch so we can quietly re-run it after booking or cancelling
+    private void runSearch(LocalTime afterTime) {
+        // Blank city boxes are fine, the DAO treats them as "any city"
+        String date = datePicker.getValue() == null ? "" : datePicker.getValue().toString();
+        List<Flight> found = dao.searchFlights(fromField.getText().trim(), toField.getText().trim(), date);
+
+        searchResults = new ArrayList<>();
+        searchList.getItems().clear();
+        for (Flight flight : found) {
+            // The DAO doesn't filter by time, so we skip the too-early ones ourselves
+            if (afterTime != null && flight.getDepartureTime().toLocalTime().isBefore(afterTime)) {
+                continue;
+            }
+            searchResults.add(flight);
+            searchList.getItems().add(describe(flight));
+        }
+    }
+
+    @FXML
+    private void handleBook() {
+        User user = UserSession.getCurrentUser();
+        int row = searchList.getSelectionModel().getSelectedIndex();
+        // -1 means nothing is highlighted
+        if (user == null || row < 0) {
+            showAlert(Alert.AlertType.WARNING, "Nothing Selected", "Pick a flight from the search results first.");
+            return;
+        }
+
+        // The DAO does the hard checks (full, already booked, time clash) and tells us what happened
+        String result = dao.bookFlight(user.getUserId(), searchResults.get(row));
+        Alert.AlertType type = result.startsWith("Success") ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING;
+        showAlert(type, "Booking", result);
+
+        refresh();
+    }
+
+    @FXML
+    private void handleCancel() {
+        User user = UserSession.getCurrentUser();
+        int row = bookingList.getSelectionModel().getSelectedIndex();
+        if (user == null || row < 0) {
+            showAlert(Alert.AlertType.WARNING, "Nothing Selected", "Pick one of your flights first.");
+            return;
+        }
+
+        Flight flight = myBookings.get(row);
+        if (dao.cancelBooking(user.getUserId(), flight.getFlightId())) {
+            showAlert(Alert.AlertType.INFORMATION, "Cancelled", "Flight " + flight.getFlightNumber() + " was removed.");
+        } else {
+            showAlert(Alert.AlertType.ERROR, "Cancel Failed", "Could not cancel that flight. Try again.");
+        }
+
+        refresh();
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        // Forget who was logged in, otherwise the next person inherits the session
+        UserSession.clearSession();
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource("/org/fxml/javafx_ui/mainmenu.fxml"));
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(ReponsiveScene.createScaledScene(root, 600, 400, 900, 600));
+            stage.setWidth(900);
+            stage.setHeight(600);
+            stage.show();
+        } catch (IOException | NullPointerException e) {
+            showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load the main menu.");
+        }
+    }
+
+    private void loadBookings() {
+        myBookings = dao.getUserBookings(UserSession.getCurrentUser().getUserId());
+        bookingList.getItems().clear();
+        for (Flight flight : myBookings) {
+            bookingList.getItems().add(describe(flight));
+        }
+    }
+
+    // Reload both lists after a change, otherwise the seat counts on screen are stale
+    private void refresh() {
+        loadBookings();
+        if (!searchResults.isEmpty()) {
+            LocalTime afterTime = null;
+            try {
+                afterTime = LocalTime.parse(timeField.getText().trim());
+            } catch (DateTimeParseException e) {
+                // Box is empty or half typed, so just don't filter by time
+            }
+            runSearch(afterTime);
+        }
+    }
+
+    // Turns a Flight into the one-line text shown in the lists
+    private String describe(Flight flight) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("MMM d HH:mm");
+        String seats = flight.isFull() ? "FULL" : (flight.getCapacity() - flight.getBookedSeats()) + " seats left";
+        return String.format("%s  %s to %s  |  %s - %s  |  $%.2f  |  %s",
+                flight.getFlightNumber(), flight.getOriginCity(), flight.getDestinationCity(),
+                flight.getDepartureTime().format(format), flight.getArrivalTime().format(format),
+                flight.getPrice(), seats);
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+}

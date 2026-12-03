@@ -49,13 +49,12 @@ public class LoginController {
 
             if (loggedInUser instanceof Admin) {
                 showAlert(Alert.AlertType.INFORMATION, "Admin Login", "Welcome, Admin " + loggedInUser.getFirstName() + "!");
-                // Uncomment once dashboard.fxml is created:
-                // switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
             } else {
                 showAlert(Alert.AlertType.INFORMATION, "Customer Login", "Welcome back, " + loggedInUser.getFirstName() + "!");
-                // Uncomment once dashboard.fxml is created:
-                // switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
             }
+
+            // Admins and customers share the dashboard for now, since admins can do everything customers can
+            switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
         }
     }
 

@@ -1,14 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+<VBox prefHeight="400.0" prefWidth="600.0" spacing="8.0" style="-fx-background-color: #79a3c9;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.DashboardController">
+    <padding>
+        <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+    </padding>
 
-</AnchorPane>
+    <!-- Top bar: greeting on the left, logout pushed to the right -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label fx:id="welcomeLabel" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Welcome!" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#handleLogout" text="Logout" />
+    </HBox>
+
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+
+        <Tab text="Search Flights">
+            <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;">
+                <HBox spacing="6.0">
+                    <TextField fx:id="fromField" prefWidth="120.0" promptText="From city" />
+                    <TextField fx:id="toField" prefWidth="120.0" promptText="To city" />
+                    <DatePicker fx:id="datePicker" prefWidth="130.0" promptText="Date" />
+                    <TextField fx:id="timeField" prefWidth="100.0" promptText="After (HH:mm)" />
+                    <Button onAction="#handleSearch" text="Search" />
+                </HBox>
+                <ListView fx:id="searchList" VBox.vgrow="ALWAYS" />
+                <Button onAction="#handleBook" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Book Selected" />
+            </VBox>
+        </Tab>
+
+        <Tab text="My Flights">
+            <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;">
+                <ListView fx:id="bookingList" VBox.vgrow="ALWAYS" />
+                <Button onAction="#handleCancel" text="Cancel Selected" />
+            </VBox>
+        </Tab>
+
+    </TabPane>
+</VBox>
