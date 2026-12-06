@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="400.0" prefWidth="600.0" spacing="8.0" style="-fx-background-color: #79a3c9;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.AdminController">
+    <padding>
+        <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+    </padding>
+
+    <!-- Top bar, same idea as the dashboard -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Admin: Manage Flights" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#handleBack" text="Back to Dashboard" />
+        <Button onAction="#handleLogout" text="Logout" />
+    </HBox>
+
+    <!-- The "add a flight" form -->
+    <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;" VBox.vgrow="ALWAYS">
+        <HBox spacing="6.0">
+            <TextField fx:id="numberField" prefWidth="110.0" promptText="Flight #" />
+            <TextField fx:id="originField" promptText="From city" HBox.hgrow="ALWAYS" />
+            <TextField fx:id="destinationField" promptText="To city" HBox.hgrow="ALWAYS" />
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="6.0">
+            <Label minWidth="55.0" text="Departs" />
+            <DatePicker fx:id="departureDatePicker" prefWidth="150.0" promptText="Date" />
+            <TextField fx:id="departureTimeField" prefWidth="100.0" promptText="HH:mm" />
+            <TextField fx:id="capacityField" promptText="Seats" HBox.hgrow="ALWAYS" />
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="6.0">
+            <Label minWidth="55.0" text="Arrives" />
+            <DatePicker fx:id="arrivalDatePicker" prefWidth="150.0" promptText="Date" />
+            <TextField fx:id="arrivalTimeField" prefWidth="100.0" promptText="HH:mm" />
+            <TextField fx:id="priceField" promptText="Price" HBox.hgrow="ALWAYS" />
+        </HBox>
+        <Button onAction="#handleAddFlight" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Add Flight" />
+
+        <Label text="All Flights" />
+        <ListView fx:id="flightList" VBox.vgrow="ALWAYS" />
+    </VBox>
+</VBox>

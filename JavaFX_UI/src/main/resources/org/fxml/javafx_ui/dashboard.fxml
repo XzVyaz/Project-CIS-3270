@@ -13,6 +13,8 @@
     <HBox alignment="CENTER_LEFT" spacing="10.0">
         <Label fx:id="welcomeLabel" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Welcome!" />
         <Region HBox.hgrow="ALWAYS" />
+        <!-- Hidden unless an admin is logged in -->
+        <Button fx:id="adminButton" managed="false" onAction="#handleAdmin" text="Manage Flights" visible="false" />
         <Button onAction="#handleLogout" text="Logout" />
     </HBox>
 

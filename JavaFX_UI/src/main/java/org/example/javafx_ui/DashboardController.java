@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -23,6 +24,7 @@ import java.util.List;
 public class DashboardController {
 
     @FXML private Label welcomeLabel;
+    @FXML private Button adminButton;
     @FXML private TextField fromField;
     @FXML private TextField toField;
     @FXML private DatePicker datePicker;
@@ -47,6 +49,11 @@ public class DashboardController {
         User user = UserSession.getCurrentUser();
         if (user != null) {
             welcomeLabel.setText("Welcome, " + user.getFirstName() + "!");
+            // Admins get everything customers get, plus this extra button
+            boolean isAdmin = user instanceof Admin;
+            adminButton.setVisible(isAdmin);
+            // "managed" off means a hidden button doesn't leave a blank gap
+            adminButton.setManaged(isAdmin);
             // Pulled from the database, so bookings from last time are still here
             loadBookings();
         }
@@ -132,15 +139,24 @@ public class DashboardController {
     private void handleLogout(ActionEvent event) {
         // Forget who was logged in, otherwise the next person inherits the session
         UserSession.clearSession();
+        switchScene(event, "/org/fxml/javafx_ui/mainmenu.fxml");
+    }
+
+    @FXML
+    private void handleAdmin(ActionEvent event) {
+        switchScene(event, "/org/fxml/javafx_ui/admin.fxml");
+    }
+
+    private void switchScene(ActionEvent event, String fxmlPath) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/org/fxml/javafx_ui/mainmenu.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(ReponsiveScene.createScaledScene(root, 600, 400, 900, 600));
             stage.setWidth(900);
             stage.setHeight(600);
             stage.show();
         } catch (IOException | NullPointerException e) {
-            showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load the main menu.");
+            showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load screen: " + fxmlPath);
         }
     }
 
