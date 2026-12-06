@@ -36,9 +36,14 @@
             <TextField fx:id="arrivalTimeField" prefWidth="100.0" promptText="HH:mm" />
             <TextField fx:id="priceField" promptText="Price" HBox.hgrow="ALWAYS" />
         </HBox>
-        <Button onAction="#handleAddFlight" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Add Flight" />
+        <HBox spacing="6.0">
+            <Button onAction="#handleAddFlight" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Add Flight" />
+            <Button onAction="#handleUpdateFlight" text="Update Selected" />
+            <Button onAction="#handleDeleteFlight" text="Delete Selected" />
+            <Button onAction="#handleClear" text="Clear Form" />
+        </HBox>
 
-        <Label text="All Flights" />
+        <Label text="All Flights (click one to edit or delete it)" />
         <ListView fx:id="flightList" VBox.vgrow="ALWAYS" />
     </VBox>
 </VBox>
