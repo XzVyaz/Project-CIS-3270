@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -14,10 +15,12 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.List;
 
 // The screen you land on after logging in: find flights, book them, drop them, log out.
@@ -25,8 +28,8 @@ public class DashboardController {
 
     @FXML private Label welcomeLabel;
     @FXML private Button adminButton;
-    @FXML private TextField fromField;
-    @FXML private TextField toField;
+    @FXML private ComboBox<String> fromCityBox;
+    @FXML private ComboBox<String> toCityBox;
     @FXML private DatePicker datePicker;
     @FXML private TextField timeField;
     @FXML private ListView<String> searchList;
@@ -39,12 +42,15 @@ public class DashboardController {
     // Row 3 on screen = item 3 in these lists. That's how we know what got clicked.
     private List<Flight> searchResults = new ArrayList<>();
     private List<Flight> myBookings = new ArrayList<>();
+    private List<String> allCities = new ArrayList<>();
+    private boolean updatingCitySuggestions;
 
     // JavaFX calls this by itself right after the screen loads
     @FXML
     public void initialize() {
         searchList.setPlaceholder(new Label("No flights to show. Hit Search!"));
         bookingList.setPlaceholder(new Label("You haven't booked anything yet."));
+        loadCities();
 
         User user = UserSession.getCurrentUser();
         if (user != null) {
@@ -82,9 +88,11 @@ public class DashboardController {
 
     // Split out from handleSearch so we can quietly re-run it after booking or cancelling
     private void runSearch(LocalTime afterTime) {
-        // Blank city boxes are fine, the DAO treats them as "any city"
+        // Leaving either city unselected means search all cities for that direction.
         String date = datePicker.getValue() == null ? "" : datePicker.getValue().toString();
-        List<Flight> found = dao.searchFlights(fromField.getText().trim(), toField.getText().trim(), date);
+        String origin = fromCityBox.getEditor().getText().trim();
+        String destination = toCityBox.getEditor().getText().trim();
+        List<Flight> found = dao.searchFlights(origin, destination, date);
 
         searchResults = new ArrayList<>();
         searchList.getItems().clear();
@@ -166,6 +174,43 @@ public class DashboardController {
         for (Flight flight : myBookings) {
             bookingList.getItems().add(describe(flight));
         }
+    }
+
+    private void loadCities() {
+        try {
+            allCities = dao.getFlightCities();
+            configureCityComboBox(fromCityBox);
+            configureCityComboBox(toCityBox);
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "City List Unavailable",
+                    "Could not load flight cities from the database: " + e.getMessage());
+        }
+    }
+
+    private void configureCityComboBox(ComboBox<String> cityBox) {
+        cityBox.setEditable(true);
+        cityBox.getItems().setAll(allCities);
+        cityBox.getEditor().textProperty().addListener((observable, oldText, newText) -> {
+            if (updatingCitySuggestions) {
+                return;
+            }
+
+            String typedText = newText;
+            String query = typedText.trim().toLowerCase(Locale.ROOT);
+            List<String> matches = allCities.stream()
+                    .filter(city -> city.toLowerCase(Locale.ROOT).contains(query))
+                    .toList();
+
+            updatingCitySuggestions = true;
+            cityBox.getItems().setAll(matches);
+            cityBox.getEditor().setText(typedText);
+            cityBox.getEditor().positionCaret(typedText.length());
+            updatingCitySuggestions = false;
+
+            if (!query.isEmpty() && !matches.isEmpty() && cityBox.isFocused()) {
+                cityBox.show();
+            }
+        });
     }
 
     // Reload both lists after a change, otherwise the seat counts on screen are stale

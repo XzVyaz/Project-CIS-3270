@@ -4,6 +4,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ChoiceBox;
@@ -139,6 +140,22 @@ public class RegisterController {
         } catch (IOException | NullPointerException e) {
             // Show a popup instead of letting the app blow up
             showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load the login screen.");
+        }
+    }
+
+    @FXML
+    private void goToMainMenu(ActionEvent event) {
+        try {
+            Parent root = FXMLLoader.load(
+                    getClass().getResource("/org/fxml/javafx_ui/mainmenu.fxml")
+            );
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(ReponsiveScene.createScaledScene(root, 600, 400, 900, 600));
+            stage.setWidth(900);
+            stage.setHeight(600);
+            stage.show();
+        } catch (IOException | NullPointerException e) {
+            showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load the main menu.");
         }
     }
 

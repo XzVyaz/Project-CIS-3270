@@ -96,6 +96,24 @@ public class ReservationDAO implements ReservationOperations{
         return flights;
     }
 
+    public List<String> getFlightCities() throws SQLException {
+        List<String> cities = new ArrayList<>();
+        String sql = "SELECT city FROM ("
+                + "SELECT origin_city AS city FROM flights "
+                + "UNION "
+                + "SELECT destination_city AS city FROM flights"
+                + ") AS flight_cities "
+                + "WHERE city IS NOT NULL AND TRIM(city) <> '' ORDER BY city";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                cities.add(rs.getString("city"));
+            }
+        }
+        return cities;
+    }
+
     @Override
     public String bookFlight(int userId, Flight targetFlight) {
         try (Connection conn = DatabaseConnection.getConnection()) {

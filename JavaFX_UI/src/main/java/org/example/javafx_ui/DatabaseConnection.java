@@ -7,14 +7,19 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     //Manages the JDBC connection to the MySQL database.
-    private static final String HOST = "cis3270db.mysql.database.azure.com";
-    private static final String DATABASE = "group3";
-    private static final String URL = "jdbc:mysql://" + HOST + ":3306/" + DATABASE + "?useSSL=true&requireSSL=true&serverTimezone=UTC";
-
-    private static final String USER = "dbooker8";
-    private static final String PASSWORD = "Deandre12$";
-
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+        if (url == null || url.isBlank()) {
+            throw new SQLException("Required environment variable DB_URL is not set.");
+        }
+        if (user == null || user.isBlank()) {
+            throw new SQLException("Required environment variable DB_USER is not set.");
+        }
+        if (password == null || password.isBlank()) {
+            throw new SQLException("Required environment variable DB_PASSWORD is not set.");
+        }
+        return DriverManager.getConnection(url, user, password);
     }
 }

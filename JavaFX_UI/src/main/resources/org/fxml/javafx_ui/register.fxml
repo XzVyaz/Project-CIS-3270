@@ -54,6 +54,7 @@
             <Button onAction="#handleRegister" prefWidth="400" style="-fx-background-color: white;                            -fx-text-fill: #477da8;                            -fx-font-weight: bold;" text="Register" />
 
             <Button onAction="#goToLogin" style="-fx-background-color: transparent;                            -fx-text-fill: white;" text="Already have an account? Login" />
+            <Button onAction="#goToMainMenu" style="-fx-background-color: transparent;                            -fx-text-fill: white;" text="Main Menu" />
 
         </VBox>
     </children>

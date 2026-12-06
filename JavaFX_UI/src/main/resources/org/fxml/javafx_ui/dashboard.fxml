@@ -15,7 +15,7 @@
         <Region HBox.hgrow="ALWAYS" />
         <!-- Hidden unless an admin is logged in -->
         <Button fx:id="adminButton" managed="false" onAction="#handleAdmin" text="Manage Flights" visible="false" />
-        <Button onAction="#handleLogout" text="Logout" />
+        <Button onAction="#handleLogout" text="Main Menu" />
     </HBox>
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
@@ -23,10 +23,10 @@
         <Tab text="Search Flights">
             <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;">
                 <HBox spacing="6.0">
-                    <TextField fx:id="fromField" prefWidth="120.0" promptText="From city" />
-                    <TextField fx:id="toField" prefWidth="120.0" promptText="To city" />
-                    <DatePicker fx:id="datePicker" prefWidth="130.0" promptText="Date" />
-                    <TextField fx:id="timeField" prefWidth="100.0" promptText="After (HH:mm)" />
+                    <ComboBox fx:id="fromCityBox" prefWidth="115.0" promptText="From city" />
+                    <ComboBox fx:id="toCityBox" prefWidth="115.0" promptText="To city" />
+                    <DatePicker fx:id="datePicker" prefWidth="125.0" promptText="Date" />
+                    <TextField fx:id="timeField" prefWidth="95.0" promptText="After (HH:mm)" />
                     <Button onAction="#handleSearch" text="Search" />
                 </HBox>
                 <ListView fx:id="searchList" VBox.vgrow="ALWAYS" />
