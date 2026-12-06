@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.List;
 
-// The screen you land on after logging in: find flights, book them, drop them, log out.
+// Handles flight search, booking, and cancellation on the dashboard.
 public class DashboardController {
 
     @FXML private Label welcomeLabel;
@@ -38,17 +38,16 @@ public class DashboardController {
     @FXML private ListView<String> searchList;
     @FXML private ListView<String> bookingList;
 
-    // Composition again, same as LoginController. All the SQL lives in the DAO, not here.
+    // The DAO handles database operations.
     private final ReservationDAO dao = new ReservationDAO();
 
-    // The lists on screen only hold text, so we keep the real Flight objects here.
-    // Row 3 on screen = item 3 in these lists. That's how we know what got clicked.
+    // Keep flight objects aligned with the rows displayed in each list.
     private List<Flight> searchResults = new ArrayList<>();
     private List<Flight> myBookings = new ArrayList<>();
     private List<String> allCities = new ArrayList<>();
     private boolean updatingCitySuggestions;
 
-    // JavaFX calls this by itself right after the screen loads
+    // Initialize dashboard controls and load user data.
     @FXML
     public void initialize() {
         searchList.setPlaceholder(new Label("No flights to show. Hit Search!"));
@@ -58,19 +57,19 @@ public class DashboardController {
         User user = UserSession.getCurrentUser();
         if (user != null) {
             welcomeLabel.setText("Welcome, " + user.getFirstName() + "!");
-            // Admins get everything customers get, plus this extra button
+            // Show flight management controls only to admins.
             boolean isAdmin = user instanceof Admin;
             adminButton.setVisible(isAdmin);
-            // "managed" off means a hidden button doesn't leave a blank gap
+            // Hide the button without reserving layout space.
             adminButton.setManaged(isAdmin);
-            // Pulled from the database, so bookings from last time are still here
+            // Load the user's existing bookings.
             loadBookings();
         }
     }
 
     @FXML
     private void handleSearch() {
-        // Time is optional. If they typed one, make sure it's readable before bothering the database.
+        // Validate the optional departure-time filter.
         LocalTime afterTime = null;
         String timeText = timeField.getText().trim();
         if (!timeText.isEmpty()) {
@@ -89,9 +88,9 @@ public class DashboardController {
         }
     }
 
-    // Split out from handleSearch so we can quietly re-run it after booking or cancelling
+    // Run the search without showing alerts so results can be refreshed after changes.
     private void runSearch(LocalTime afterTime) {
-        // Leaving either city unselected means search all cities for that direction.
+        // An empty city selection matches all cities in that direction.
         String date = datePicker.getValue() == null ? "" : datePicker.getValue().toString();
         String origin = fromCityBox.getEditor().getText().trim();
         String destination = toCityBox.getEditor().getText().trim();
@@ -100,7 +99,7 @@ public class DashboardController {
         searchResults = new ArrayList<>();
         searchList.getItems().clear();
         for (Flight flight : found) {
-            // The DAO doesn't filter by time, so we skip the too-early ones ourselves
+            // Apply the departure-time filter after retrieving matching flights.
             if (afterTime != null && flight.getDepartureTime().toLocalTime().isBefore(afterTime)) {
                 continue;
             }
@@ -113,13 +112,13 @@ public class DashboardController {
     private void handleBook() {
         User user = UserSession.getCurrentUser();
         int row = searchList.getSelectionModel().getSelectedIndex();
-        // -1 means nothing is highlighted
+        // A negative row index means no flight is selected.
         if (user == null || row < 0) {
             showAlert(Alert.AlertType.WARNING, "Nothing Selected", "Pick a flight from the search results first.");
             return;
         }
 
-        // The DAO does the hard checks (full, already booked, time clash) and tells us what happened
+        // The DAO checks availability, duplicate bookings, and schedule conflicts.
         String result = dao.bookFlight(user.getUserId(), searchResults.get(row));
         Alert.AlertType type = result.startsWith("Success") ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING;
         showAlert(type, "Booking", result);
@@ -148,7 +147,7 @@ public class DashboardController {
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        // Forget who was logged in, otherwise the next person inherits the session
+        // Clear the session before returning to the main menu.
         UserSession.clearSession();
         switchScene(event, "/org/fxml/javafx_ui/mainmenu.fxml");
     }
@@ -237,7 +236,7 @@ public class DashboardController {
         });
     }
 
-    // Reload both lists after a change, otherwise the seat counts on screen are stale
+    // Refresh bookings and search results after a booking change.
     private void refresh() {
         loadBookings();
         if (!searchResults.isEmpty()) {
@@ -245,13 +244,13 @@ public class DashboardController {
             try {
                 afterTime = LocalTime.parse(timeField.getText().trim());
             } catch (DateTimeParseException e) {
-                // Box is empty or half typed, so just don't filter by time
+                // Ignore an empty or incomplete time filter during refresh.
             }
             runSearch(afterTime);
         }
     }
 
-    // Turns a Flight into the one-line text shown in the lists
+    // Format a flight for display in the lists.
     private String describe(Flight flight) {
         DateTimeFormatter format = DateTimeFormatter.ofPattern("MMM d HH:mm");
         String seats = flight.isFull() ? "FULL" : (flight.getCapacity() - flight.getBookedSeats()) + " seats left";

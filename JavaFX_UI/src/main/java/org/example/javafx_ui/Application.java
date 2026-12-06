@@ -6,6 +6,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+// Configures and launches the FlightSync JavaFX window.
 public class Application extends javafx.application.Application {
 
     @Override

@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.scene.transform.Scale;
 
+// Creates scenes that scale their content to fit the window.
 public class ReponsiveScene {
 
     public static Scene createScaledScene(

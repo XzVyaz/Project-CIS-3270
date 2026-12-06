@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-// Admin only screen: see every flight, add new ones, and edit or delete the ones already there.
+// Allows admins to view, add, edit, and delete flights.
 public class AdminController {
 
     @FXML private TextField numberField;
@@ -37,25 +37,24 @@ public class AdminController {
     @FXML private TextField priceField;
     @FXML private ListView<String> flightList;
 
-    // Composition like the other screens, the DAO handles the SQL
+    // The DAO handles database operations.
     private final ReservationDAO dao = new ReservationDAO();
 
-    // The list on screen only holds text, so the real Flight objects live here.
-    // Row 2 on screen = item 2 in this list, same trick as the dashboard.
+    // Keep flight objects aligned with the rows displayed in the list.
     private List<Flight> flights = new ArrayList<>();
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
-    // Runs on its own once the screen loads
+    // Load flights and populate the edit form when a row is selected.
     @FXML
     public void initialize() {
         flightList.setPlaceholder(new Label("No flights yet."));
         loadFlights();
 
-        // Clicking a flight copies its details into the form so it can be edited
+        // Copy the selected flight into the form.
         flightList.getSelectionModel().selectedIndexProperty().addListener((obs, oldRow, newRow) -> {
             int row = newRow.intValue();
-            // -1 shows up when the list gets cleared, nothing to fill in then
+            // Ignore invalid selection indexes.
             if (row >= 0 && row < flights.size()) {
                 fillForm(flights.get(row));
             }
@@ -64,7 +63,7 @@ public class AdminController {
 
     @FXML
     private void handleAddFlight() {
-        // 0 and 0: the database picks the id, and a brand new flight has nobody booked
+        // Let the database assign the ID; new flights have no bookings.
         Flight flight = readForm(0, 0);
         if (flight == null) {
             return;
@@ -87,12 +86,12 @@ public class AdminController {
             return;
         }
 
-        // Keep the same id and the same booked seat count, only the details change
+        // Preserve the flight ID and current booking count.
         Flight updated = readForm(selected.getFlightId(), selected.getBookedSeats());
         if (updated == null) {
             return;
         }
-        // Shrinking a flight below the people already booked on it would make no sense
+        // Do not set capacity below the number of booked seats.
         if (updated.getCapacity() < selected.getBookedSeats()) {
             showAlert(Alert.AlertType.WARNING, "Too Few Seats",
                     selected.getBookedSeats() + " seats are already booked, so capacity can't go below that.");
@@ -116,8 +115,7 @@ public class AdminController {
             return;
         }
 
-        // Deleting can't be undone, so make them say yes.
-        // The bookings table is set to ON DELETE CASCADE, so customers' bookings vanish with the flight. Say so.
+        // Confirm deletion because cascading deletes also remove the flight's bookings.
         String message = "Delete flight " + selected.getFlightNumber() + "?";
         if (selected.getBookedSeats() > 0) {
             message += "\n" + selected.getBookedSeats() + " customer booking(s) will be deleted too.";
@@ -155,8 +153,8 @@ public class AdminController {
         switchScene(event, "/org/fxml/javafx_ui/mainmenu.fxml");
     }
 
-    // Reads the form and checks it. Returns a Flight, or null (after showing why) if something is off.
-    // Add and Update both use this so the rules stay the same for both.
+    // Validate the form and return a flight, or show an error and return null.
+    // Shared by the add and update actions.
     private Flight readForm(int flightId, int bookedSeats) {
         String number = numberField.getText().trim();
         String origin = originField.getText().trim();
@@ -183,7 +181,7 @@ public class AdminController {
         LocalDateTime arrival;
         int capacity;
         double price;
-        // Anything typed by hand can be garbage, so each conversion gets caught
+        // Parse and validate the date, time, capacity, and price fields.
         try {
             departure = LocalDateTime.of(departureDate, LocalTime.parse(departureTime));
             arrival = LocalDateTime.of(arrivalDate, LocalTime.parse(arrivalTime));
@@ -197,12 +195,12 @@ public class AdminController {
             return null;
         }
 
-        // Booking conflict checks depend on this, a backwards flight would break them
+        // Arrival must be later than departure.
         if (!arrival.isAfter(departure)) {
             showAlert(Alert.AlertType.WARNING, "Invalid Times", "Arrival has to be after departure.");
             return null;
         }
-        // isFinite is there because Java happily reads "NaN" as a number
+        // Reject non-finite prices such as NaN and infinity.
         if (capacity <= 0 || price < 0 || !Double.isFinite(price)) {
             showAlert(Alert.AlertType.WARNING, "Invalid Number", "Seats must be above 0 and price can't be negative.");
             return null;
@@ -211,7 +209,7 @@ public class AdminController {
         return new Flight(flightId, number, origin, destination, departure, arrival, capacity, bookedSeats, price);
     }
 
-    // The flight whose row is highlighted, or null if nothing is
+    // Return the selected flight, or null if no row is selected.
     private Flight getSelectedFlight() {
         int row = flightList.getSelectionModel().getSelectedIndex();
         if (row < 0 || row >= flights.size()) {
@@ -223,7 +221,7 @@ public class AdminController {
     private void loadFlights() {
         flightList.getItems().clear();
         DateTimeFormatter format = DateTimeFormatter.ofPattern("MMM d HH:mm");
-        // Searching with everything blank is a cheap way to get every flight
+        // Empty criteria return all flights.
         flights = dao.searchFlights("", "", "");
         for (Flight flight : flights) {
             flightList.getItems().add(String.format("%s  %s to %s  |  %s - %s  |  $%.2f  |  %d/%d booked",
@@ -233,7 +231,7 @@ public class AdminController {
         }
     }
 
-    // Copy a flight's details into the boxes so the admin can tweak them
+    // Populate the form with the selected flight's details.
     private void fillForm(Flight flight) {
         numberField.setText(flight.getFlightNumber());
         originField.setText(flight.getOriginCity());
@@ -246,7 +244,7 @@ public class AdminController {
         priceField.setText(String.valueOf(flight.getPrice()));
     }
 
-    // Empty the boxes and unhighlight the list so the next flight starts fresh
+    // Clear the form and selection.
     private void clearForm() {
         flightList.getSelectionModel().clearSelection();
         numberField.clear();

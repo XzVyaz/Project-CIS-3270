@@ -11,7 +11,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-// Controller for mainmenu.fxml. Lets the user choose to log in or register.
+// Handles navigation from the main menu to login and registration.
 public class MainMenuController {
 
     @FXML

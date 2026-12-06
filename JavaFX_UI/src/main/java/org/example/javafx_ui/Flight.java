@@ -2,7 +2,7 @@ package org.example.javafx_ui;
 
 import java.time.LocalDateTime;
 
-// Represents Flights in the database
+// Represents a flight stored in the database.
 public class Flight {
 
     private int flightId;
@@ -28,12 +28,12 @@ public class Flight {
         this.price = price;
     }
 
-    // Checks if the flight is fully booked
+    // Returns whether all seats are booked.
     public boolean isFull() {
         return bookedSeats >= capacity;
     }
 
-    // Getters
+    // Provide access to flight details.
     public int getFlightId() { return flightId; }
     public String getFlightNumber() { return flightNumber; }
     public String getOriginCity() { return originCity; }

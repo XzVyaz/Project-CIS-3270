@@ -19,6 +19,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+// Handles login and password reset actions.
 public class LoginController {
 
     @FXML
@@ -27,7 +28,7 @@ public class LoginController {
     @FXML
     private PasswordField passwordField;
 
-    // Composition: LoginController uses ReservationDAO
+    // The DAO handles authentication and database access.
     private final ReservationDAO dao = new ReservationDAO();
 
     @FXML
@@ -53,7 +54,7 @@ public class LoginController {
                 showAlert(Alert.AlertType.INFORMATION, "Customer Login", "Welcome back, " + loggedInUser.getFirstName() + "!");
             }
 
-            // Admins and customers share the dashboard for now, since admins can do everything customers can
+            // Both admins and customers use the dashboard after login.
             switchScene(event, "/org/fxml/javafx_ui/dashboard.fxml");
         }
     }

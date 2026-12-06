@@ -3,7 +3,7 @@ package org.example.javafx_ui;
 import java.util.List;
 
 
-// Interface defining core database operations for the reservation system.
+// Defines the reservation system's database operations.
 public interface ReservationOperations {
 
     boolean registerUser(User user);
@@ -14,7 +14,7 @@ public interface ReservationOperations {
     boolean cancelBooking(int userId, int flightId);
     List<Flight> getUserBookings(int userId);
 
-    // Admin operations
+    // Flight management operations.
     boolean addFlight(Flight flight);
     boolean updateFlight(Flight flight);
     boolean deleteFlight(int flightId);

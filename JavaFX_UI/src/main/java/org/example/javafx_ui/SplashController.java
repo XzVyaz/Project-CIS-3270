@@ -12,6 +12,7 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 
+// Runs the splash animation and opens the main menu.
 public class SplashController {
 
     @FXML
@@ -23,7 +24,7 @@ public class SplashController {
     @FXML
     public void initialize() {
 
-        // Animate loading bar and airplane
+        // Animate the loading bar and airplane.
         Timeline timeline = new Timeline(
 
                 new KeyFrame(Duration.ZERO,
@@ -37,7 +38,7 @@ public class SplashController {
                 )
         );
 
-        // Open the main menu when the animation finishes
+        // Show the main menu after the animation.
         timeline.setOnFinished(event -> {
 
             try {

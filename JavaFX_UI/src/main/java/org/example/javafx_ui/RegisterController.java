@@ -15,7 +15,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-// The sign up screen. Checks what was typed, then saves a new customer to the database.
+// Validates registration details and creates customer accounts.
 public class RegisterController {
 
     @FXML private TextField firstNameField;
@@ -29,7 +29,7 @@ public class RegisterController {
     @FXML private PasswordField ssnField;
     @FXML private TextField securityAnswerField;
 
-    // Composition, same as the login screen. The DAO does the actual SQL.
+    // The DAO handles database operations.
     private final ReservationDAO dao = new ReservationDAO();
 
     @FXML
@@ -71,16 +71,16 @@ public class RegisterController {
         String zip = zipField.getText().trim();
         String state = stateBox.getValue();
         String username = usernameField.getText().trim();
-        // Login trims the password too, so we have to match or people get locked out
+        // Trim passwords consistently during registration and login.
         String password = passwordField.getText().trim();
         String confirmPassword = confirmPasswordField.getText().trim();
         String email = emailField.getText().trim();
-        // The box suggests XXX-XX-XXXX, so toss the dashes and just keep the digits
+        // Store the SSN as digits without formatting dashes.
         String ssn = ssnField.getText().trim().replace("-", "");
         String question = securityQuestionBox.getValue();
         String answer = securityAnswerField.getText().trim();
 
-        // Check everything up front so we don't bother the database with junk
+        // Validate required fields before accessing the database.
         if (firstName.isEmpty() || lastName.isEmpty() || address.isEmpty() || zip.isEmpty() || state == null
                 || username.isEmpty() || password.isEmpty() || email.isEmpty() || ssn.isEmpty()
                 || question == null || answer.isEmpty()) {
@@ -95,7 +95,7 @@ public class RegisterController {
             showAlert(Alert.AlertType.WARNING, "Invalid ZIP", "ZIP code should be 5 digits.");
             return;
         }
-        // Not a perfect email check, just "something@something.something"
+        // Check that the email has a basic address format.
         if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             showAlert(Alert.AlertType.WARNING, "Invalid Email", "That email doesn't look right.");
             return;
@@ -105,7 +105,7 @@ public class RegisterController {
             return;
         }
 
-        // Everyone who signs up here is a Customer. The 0 is a placeholder, the database picks the real id.
+        // New registrations are customers; the database assigns the user ID.
         User newUser = new Customer(0, firstName, lastName, address, zip, state, username, password,
                 email, ssn, question, answer);
 
@@ -113,7 +113,7 @@ public class RegisterController {
             showAlert(Alert.AlertType.INFORMATION, "Success", "Account created! You can log in now.");
             goToLogin(event);
         } else {
-            // The DAO only says yes or no, so we guess at the usual reason
+            // Registration can fail if the username is already in use.
             showAlert(Alert.AlertType.ERROR, "Registration Failed",
                     "Could not create the account. That username may already be taken.");
         }
@@ -138,7 +138,7 @@ public class RegisterController {
             stage.setWidth(900);
             stage.setHeight(600);
         } catch (IOException | NullPointerException e) {
-            // Show a popup instead of letting the app blow up
+            // Report navigation failures without closing the application.
             showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load the login screen.");
         }
     }

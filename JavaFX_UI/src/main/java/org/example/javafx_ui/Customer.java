@@ -1,5 +1,6 @@
 package org.example.javafx_ui;
 
+// Represents a customer account.
 public class Customer extends User{
     public Customer(int userId, String firstName, String lastName, String address, String zip,
                     String state, String username, String password, String email, String ssn,

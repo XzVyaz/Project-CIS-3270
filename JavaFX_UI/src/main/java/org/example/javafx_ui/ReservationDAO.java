@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-// Data Access Object (DAO) implementing all JDBC database interactions and validation rules.
+// Performs database operations for reservations and users.
 public class ReservationDAO implements ReservationOperations{
 
     @Override
@@ -117,12 +117,12 @@ public class ReservationDAO implements ReservationOperations{
     @Override
     public String bookFlight(int userId, Flight targetFlight) {
         try (Connection conn = DatabaseConnection.getConnection()) {
-            // 1. Check if flight is full
+            // Reject bookings when the flight is full.
             if (targetFlight.isFull()) {
                 return "Error: This flight is already full.";
             }
 
-            // 2. Check existing bookings for duplicates or time conflicts
+            // Reject duplicate bookings and overlapping flights.
             List<Flight> existingBookings = getUserBookings(userId);
             for (Flight booked : existingBookings) {
                 if (booked.getFlightId() == targetFlight.getFlightId()) {
@@ -135,7 +135,7 @@ public class ReservationDAO implements ReservationOperations{
                 }
             }
 
-            // 3. Insert booking and increment seat count transactionally
+            // Insert the booking and update the seat count in one transaction.
             conn.setAutoCommit(false);
             String insertSql = "INSERT INTO bookings (user_id, flight_id) VALUES (?, ?)";
             String updateSeatsSql = "UPDATE flights SET booked_seats = booked_seats + 1 WHERE flight_id = ? AND booked_seats < capacity";

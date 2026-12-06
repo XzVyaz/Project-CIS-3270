@@ -9,7 +9,7 @@
         <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
     </padding>
 
-    <!-- Top bar, same idea as the dashboard -->
+    <!-- Admin page navigation and actions. -->
     <HBox alignment="CENTER_LEFT" spacing="10.0">
         <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Admin: Manage Flights" />
         <Region HBox.hgrow="ALWAYS" />
@@ -17,7 +17,7 @@
         <Button onAction="#handleLogout" text="Main Menu" />
     </HBox>
 
-    <!-- The "add a flight" form -->
+    <!-- Flight details form and flight list. -->
     <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;" VBox.vgrow="ALWAYS">
         <HBox spacing="6.0">
             <TextField fx:id="numberField" prefWidth="110.0" promptText="Flight #" />

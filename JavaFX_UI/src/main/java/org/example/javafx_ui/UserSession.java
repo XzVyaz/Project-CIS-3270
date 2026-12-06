@@ -1,6 +1,6 @@
 package org.example.javafx_ui;
 
-// Holds the currently logged-in User across JavaFX scene transitions (Admin or Customer)
+// Stores the signed-in user across scene changes.
 public class UserSession {
 
     private static User currentUser;

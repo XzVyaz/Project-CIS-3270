@@ -1,6 +1,6 @@
 package org.example.javafx_ui;
 
-// Abstract base class to represent system user
+// Shared data and behavior for system users.
 public abstract class User {
 
     private int userId;
@@ -33,10 +33,10 @@ public abstract class User {
         this.securityAnswer = securityAnswer;
     }
 
-    // Abstract method for Polymorphism
+    // Return the user's role.
     public abstract String getRole();
 
-    // Getters & Setters (Encapsulation)
+    // Expose user details through getters.
     public int getUserId() { return userId; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }
@@ -50,4 +50,3 @@ public abstract class User {
     public String getSecurityQuestion() { return securityQuestion; }
     public String getSecurityAnswer() { return securityAnswer; }
 }
-
