@@ -28,7 +28,10 @@ public class ReservationDAO implements ReservationOperations{
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Registration error: " + e.getMessage());
-            return false;
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                return false;
+            }
+            throw new DatabaseOperationException("Could not register the account.", e);
         }
     }
 
@@ -56,6 +59,7 @@ public class ReservationDAO implements ReservationOperations{
             }
         } catch (SQLException e) {
             System.err.println("Login error: " + e.getMessage());
+            throw new DatabaseOperationException("Could not complete login.", e);
         }
         return null;
     }
@@ -73,6 +77,7 @@ public class ReservationDAO implements ReservationOperations{
             }
         } catch (SQLException e) {
             System.err.println("Password recovery error: " + e.getMessage());
+            throw new DatabaseOperationException("Could not retrieve password recovery information.", e);
         }
         return null;
     }
@@ -92,6 +97,7 @@ public class ReservationDAO implements ReservationOperations{
             }
         } catch (SQLException e) {
             System.err.println("Search flights error: " + e.getMessage());
+            throw new DatabaseOperationException("Could not search flights.", e);
         }
         return flights;
     }
@@ -204,6 +210,7 @@ public class ReservationDAO implements ReservationOperations{
             }
         } catch (SQLException e) {
             System.err.println("Get user bookings error: " + e.getMessage());
+            throw new DatabaseOperationException("Could not load bookings.", e);
         }
         return bookings;
     }

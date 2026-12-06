@@ -41,7 +41,14 @@ public class LoginController {
             return;
         }
 
-        User loggedInUser = dao.loginUser(username, password);
+        User loggedInUser;
+        try {
+            loggedInUser = dao.loginUser(username, password);
+        } catch (DatabaseOperationException e) {
+            showAlert(Alert.AlertType.ERROR, "Login Error",
+                    "Could not connect to the account service. Please try again later.");
+            return;
+        }
 
         if (loggedInUser == null) {
             showAlert(Alert.AlertType.ERROR, "Login Failed", "Invalid username or password. Please register first if you do not have an account.");
@@ -82,7 +89,14 @@ public class LoginController {
         }
         String username = usernameResult.get().trim();
 
-        String question = getSecurityQuestionForUser(username);
+        String question;
+        try {
+            question = getSecurityQuestionForUser(username);
+        } catch (DatabaseOperationException e) {
+            showAlert(Alert.AlertType.ERROR, "Recovery Error",
+                    "Could not access password recovery. Please try again later.");
+            return;
+        }
         if (question == null) {
             showAlert(Alert.AlertType.ERROR, "User Not Found", "No account found with username: " + username);
             return;
@@ -95,7 +109,14 @@ public class LoginController {
 
         Optional<String> answerResult = answerDialog.showAndWait();
         if (answerResult.isPresent()) {
-            String recoveredPassword = dao.recoverPassword(username, answerResult.get().trim());
+            String recoveredPassword;
+            try {
+                recoveredPassword = dao.recoverPassword(username, answerResult.get().trim());
+            } catch (DatabaseOperationException e) {
+                showAlert(Alert.AlertType.ERROR, "Recovery Error",
+                        "Could not complete password recovery. Please try again later.");
+                return;
+            }
             if (recoveredPassword != null) {
                 showAlert(Alert.AlertType.INFORMATION, "Password Recovered", "Your password is: " + recoveredPassword);
             } else {
@@ -115,6 +136,7 @@ public class LoginController {
             }
         } catch (SQLException e) {
             System.err.println("Error fetching security question: " + e.getMessage());
+            throw new DatabaseOperationException("Could not retrieve the security question.", e);
         }
         return null;
     }

@@ -5,6 +5,7 @@ import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
@@ -56,8 +57,14 @@ public class SplashController {
                 stage.setScene(mainMenuScene);
                 stage.show();
 
-            } catch (IOException e) {
-                e.printStackTrace();
+            } catch (IOException | NullPointerException e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Loading Error");
+                alert.setHeaderText("Could not open the main menu.");
+                alert.setContentText(e.getMessage() == null
+                        ? "The main menu screen could not be found."
+                        : e.getMessage());
+                alert.showAndWait();
             }
         });
 

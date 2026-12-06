@@ -109,13 +109,17 @@ public class RegisterController {
         User newUser = new Customer(0, firstName, lastName, address, zip, state, username, password,
                 email, ssn, question, answer);
 
-        if (dao.registerUser(newUser)) {
-            showAlert(Alert.AlertType.INFORMATION, "Success", "Account created! You can log in now.");
-            goToLogin(event);
-        } else {
-            // Registration can fail if the username is already in use.
-            showAlert(Alert.AlertType.ERROR, "Registration Failed",
-                    "Could not create the account. That username may already be taken.");
+        try {
+            if (dao.registerUser(newUser)) {
+                showAlert(Alert.AlertType.INFORMATION, "Success", "Account created! You can log in now.");
+                goToLogin(event);
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Registration Failed",
+                        "That username may already be in use.");
+            }
+        } catch (DatabaseOperationException e) {
+            showAlert(Alert.AlertType.ERROR, "Registration Error",
+                    "Could not create your account because of a database error. Please try again later.");
         }
     }
 

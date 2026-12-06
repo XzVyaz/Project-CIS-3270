@@ -81,23 +81,28 @@ public class DashboardController {
             }
         }
 
-        runSearch(afterTime);
-
-        if (searchResults.isEmpty()) {
+        boolean searchCompleted = runSearch(afterTime);
+        if (searchCompleted && searchResults.isEmpty()) {
             showAlert(Alert.AlertType.INFORMATION, "No Results", "No flights matched your search.");
         }
     }
 
     // Run the search without showing alerts so results can be refreshed after changes.
-    private void runSearch(LocalTime afterTime) {
+    private boolean runSearch(LocalTime afterTime) {
         // An empty city selection matches all cities in that direction.
         String date = datePicker.getValue() == null ? "" : datePicker.getValue().toString();
         String origin = fromCityBox.getEditor().getText().trim();
         String destination = toCityBox.getEditor().getText().trim();
-        List<Flight> found = dao.searchFlights(origin, destination, date);
-
         searchResults = new ArrayList<>();
         searchList.getItems().clear();
+        List<Flight> found;
+        try {
+            found = dao.searchFlights(origin, destination, date);
+        } catch (DatabaseOperationException e) {
+            showAlert(Alert.AlertType.ERROR, "Search Error",
+                    "Could not search flights because of a database error. Please try again later.");
+            return false;
+        }
         for (Flight flight : found) {
             // Apply the departure-time filter after retrieving matching flights.
             if (afterTime != null && flight.getDepartureTime().toLocalTime().isBefore(afterTime)) {
@@ -106,6 +111,7 @@ public class DashboardController {
             searchResults.add(flight);
             searchList.getItems().add(describe(flight));
         }
+        return true;
     }
 
     @FXML
@@ -119,11 +125,15 @@ public class DashboardController {
         }
 
         // The DAO checks availability, duplicate bookings, and schedule conflicts.
-        String result = dao.bookFlight(user.getUserId(), searchResults.get(row));
-        Alert.AlertType type = result.startsWith("Success") ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING;
-        showAlert(type, "Booking", result);
-
-        refresh();
+        try {
+            String result = dao.bookFlight(user.getUserId(), searchResults.get(row));
+            Alert.AlertType type = result.startsWith("Success") ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING;
+            showAlert(type, "Booking", result);
+            refresh();
+        } catch (DatabaseOperationException e) {
+            showAlert(Alert.AlertType.ERROR, "Booking Error",
+                    "Could not complete the booking because of a database error. Please try again later.");
+        }
     }
 
     @FXML
@@ -192,7 +202,13 @@ public class DashboardController {
     }
 
     private void loadBookings() {
-        myBookings = dao.getUserBookings(UserSession.getCurrentUser().getUserId());
+        try {
+            myBookings = dao.getUserBookings(UserSession.getCurrentUser().getUserId());
+        } catch (DatabaseOperationException e) {
+            myBookings = new ArrayList<>();
+            showAlert(Alert.AlertType.ERROR, "Bookings Error",
+                    "Could not load your bookings because of a database error. Please try again later.");
+        }
         bookingList.getItems().clear();
         for (Flight flight : myBookings) {
             bookingList.getItems().add(describe(flight));

@@ -222,7 +222,14 @@ public class AdminController {
         flightList.getItems().clear();
         DateTimeFormatter format = DateTimeFormatter.ofPattern("MMM d HH:mm");
         // Empty criteria return all flights.
-        flights = dao.searchFlights("", "", "");
+        try {
+            flights = dao.searchFlights("", "", "");
+        } catch (DatabaseOperationException e) {
+            flights = new ArrayList<>();
+            showAlert(Alert.AlertType.ERROR, "Flight List Error",
+                    "Could not load flights because of a database error. Please try again later.");
+            return;
+        }
         for (Flight flight : flights) {
             flightList.getItems().add(String.format("%s  %s to %s  |  %s - %s  |  $%.2f  |  %d/%d booked",
                     flight.getFlightNumber(), flight.getOriginCity(), flight.getDestinationCity(),
