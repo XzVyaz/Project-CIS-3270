@@ -4,42 +4,121 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox prefHeight="400.0" prefWidth="600.0" spacing="8.0" style="-fx-background-color: #79a3c9;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.DashboardController">
+<BorderPane prefWidth="1000.0" prefHeight="660.0"
+            style="-fx-background-color: white; -fx-font-family: Arial;"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.javafx_ui.DashboardController">
     <padding>
-        <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+        <Insets top="12.0" right="12.0" bottom="12.0" left="12.0" />
     </padding>
 
-    <!-- Top bar: greeting on the left, logout pushed to the right -->
-    <HBox alignment="CENTER_LEFT" spacing="10.0">
-        <Label fx:id="welcomeLabel" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Welcome!" />
-        <Region HBox.hgrow="ALWAYS" />
-        <!-- Hidden unless an admin is logged in -->
-        <Button fx:id="adminButton" managed="false" onAction="#handleAdmin" text="Manage Flights" visible="false" />
-        <Button onAction="#handleLogout" text="Main Menu" />
-    </HBox>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="14.0" prefHeight="70.0"
+              style="-fx-background-color: #79a3c9; -fx-background-radius: 12.0;">
+            <padding>
+                <Insets left="20.0" right="20.0" />
+            </padding>
+            <Label text="FlightSync"
+                   style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: white;" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="welcomeLabel" text="Welcome!"
+                   style="-fx-font-size: 16px; -fx-text-fill: white;" />
+            <Button fx:id="adminButton" managed="false" visible="false"
+                    onAction="#handleAdmin" text="Manage Flights" />
+            <Button onAction="#handleLogout" text="Main Menu" />
+        </HBox>
+    </top>
 
-    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+    <left>
+        <VBox prefWidth="190.0" spacing="14.0"
+              style="-fx-background-color: #f5f8fb;">
+            <padding>
+                <Insets top="24.0" left="8.0" right="8.0" bottom="20.0" />
+            </padding>
+            <Button fx:id="searchNavigationButton" onAction="#showSearchView"
+                    text="Book a Flight" maxWidth="Infinity" prefHeight="48.0"
+                    style="-fx-background-color: #e7f0f8; -fx-background-radius: 8.0; -fx-text-fill: #477da8; -fx-font-size: 16px; -fx-font-weight: bold;" />
+            <Button fx:id="bookingsNavigationButton" onAction="#showBookingsView"
+                    text="My Bookings" maxWidth="Infinity" prefHeight="48.0"
+                    style="-fx-background-color: transparent; -fx-text-fill: #477da8; -fx-font-size: 16px;" />
+            <Region VBox.vgrow="ALWAYS" />
+            <Button onAction="#handleLogout" text="Log Out"
+                    maxWidth="Infinity" prefHeight="48.0"
+                    style="-fx-background-color: transparent; -fx-text-fill: #477da8; -fx-font-size: 16px;" />
+        </VBox>
+    </left>
 
-        <Tab text="Search Flights">
-            <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;">
-                <HBox spacing="6.0">
-                    <ComboBox fx:id="fromCityBox" prefWidth="115.0" promptText="From city" />
-                    <ComboBox fx:id="toCityBox" prefWidth="115.0" promptText="To city" />
-                    <DatePicker fx:id="datePicker" prefWidth="125.0" promptText="Date" />
-                    <TextField fx:id="timeField" prefWidth="95.0" promptText="After (HH:mm)" />
-                    <Button onAction="#handleSearch" text="Search" />
-                </HBox>
+    <center>
+        <StackPane>
+            <VBox fx:id="searchView" spacing="18.0">
+                <padding>
+                    <Insets top="24.0" right="18.0" bottom="18.0" left="24.0" />
+                </padding>
+                <Label text="Where would you like to fly today?"
+                       style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #477da8;" />
+                <Label text="Choose a route and search available flights."
+                       style="-fx-font-size: 16px; -fx-text-fill: #666666;" />
+
+                <VBox spacing="16.0"
+                      style="-fx-background-color: white; -fx-border-color: #d7e2eb; -fx-border-radius: 16.0; -fx-background-radius: 16.0;">
+                    <padding>
+                        <Insets top="20.0" right="18.0" bottom="18.0" left="18.0" />
+                    </padding>
+                    <Label text="Find your next flight"
+                           style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #477da8;" />
+                    <GridPane hgap="12.0" vgap="12.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50.0" />
+                            <ColumnConstraints percentWidth="50.0" />
+                        </columnConstraints>
+                        <VBox spacing="7.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="From" style="-fx-font-size: 15px; -fx-text-fill: #666666;" />
+                            <ComboBox fx:id="fromCityBox" editable="true"
+                                      promptText="Departure city" prefHeight="42.0" maxWidth="Infinity" />
+                        </VBox>
+                        <VBox spacing="7.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="To" style="-fx-font-size: 15px; -fx-text-fill: #666666;" />
+                            <ComboBox fx:id="toCityBox" editable="true"
+                                      promptText="Destination city" prefHeight="42.0" maxWidth="Infinity" />
+                        </VBox>
+                        <VBox spacing="7.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Departure Date" style="-fx-font-size: 15px; -fx-text-fill: #666666;" />
+                            <DatePicker fx:id="datePicker" promptText="Select date"
+                                        prefHeight="42.0" maxWidth="Infinity" />
+                        </VBox>
+                        <VBox spacing="7.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Departing After (HH:mm)" style="-fx-font-size: 15px; -fx-text-fill: #666666;" />
+                            <TextField fx:id="timeField" promptText="Optional, e.g. 09:30"
+                                       prefHeight="42.0" />
+                        </VBox>
+                    </GridPane>
+                    <Button onAction="#handleSearch" text="Search Flights"
+                            prefHeight="46.0" maxWidth="Infinity"
+                            style="-fx-background-color: #79a3c9; -fx-background-radius: 9.0; -fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold;" />
+                </VBox>
+
+                <Label text="Available Flights"
+                       style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #477da8;" />
                 <ListView fx:id="searchList" VBox.vgrow="ALWAYS" />
-                <Button onAction="#handleBook" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Book Selected" />
+                <Button onAction="#handleBook" text="Book Selected Flight"
+                        prefHeight="42.0" maxWidth="Infinity"
+                        style="-fx-background-color: #79a3c9; -fx-text-fill: white; -fx-font-weight: bold;" />
             </VBox>
-        </Tab>
 
-        <Tab text="My Flights">
-            <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 10;">
+            <VBox fx:id="bookingsView" spacing="16.0" visible="false" managed="false">
+                <padding>
+                    <Insets top="24.0" right="18.0" bottom="18.0" left="24.0" />
+                </padding>
+                <Label text="My Bookings"
+                       style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #477da8;" />
+                <Label text="Review or cancel your booked flights."
+                       style="-fx-font-size: 16px; -fx-text-fill: #666666;" />
                 <ListView fx:id="bookingList" VBox.vgrow="ALWAYS" />
-                <Button onAction="#handleCancel" text="Cancel Selected" />
+                <Button onAction="#handleCancel" text="Cancel Selected Booking"
+                        prefHeight="42.0" maxWidth="Infinity"
+                        style="-fx-background-color: #79a3c9; -fx-text-fill: white; -fx-font-weight: bold;" />
             </VBox>
-        </Tab>
-
-    </TabPane>
-</VBox>
+        </StackPane>
+    </center>
+</BorderPane>

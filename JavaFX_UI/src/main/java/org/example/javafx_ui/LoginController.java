@@ -123,10 +123,15 @@ public class LoginController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent root = loader.load();
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            double designHeight = "/org/fxml/javafx_ui/register.fxml".equals(fxmlPath) ? 650 : 400;
-            stage.setScene(ReponsiveScene.createScaledScene(root, 600, designHeight, 900, 600));
-            stage.setWidth(900);
-            stage.setHeight(600);
+            boolean isDashboard = "/org/fxml/javafx_ui/dashboard.fxml".equals(fxmlPath);
+            double designWidth = isDashboard ? 1000 : 600;
+            double designHeight = isDashboard ? 660
+                    : "/org/fxml/javafx_ui/register.fxml".equals(fxmlPath) ? 650 : 400;
+            double sceneWidth = isDashboard ? 1000 : 900;
+            double sceneHeight = isDashboard ? 660 : 600;
+            stage.setScene(ReponsiveScene.createScaledScene(root, designWidth, designHeight, sceneWidth, sceneHeight));
+            stage.setWidth(sceneWidth);
+            stage.setHeight(sceneHeight);
             stage.show();
         } catch (IOException | NullPointerException e) {
             showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load screen: " + fxmlPath + "\nMake sure the FXML file exists.");

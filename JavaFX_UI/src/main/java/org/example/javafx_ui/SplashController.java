@@ -37,22 +37,22 @@ public class SplashController {
                 )
         );
 
-        // Open login when animation finishes
+        // Open the main menu when the animation finishes
         timeline.setOnFinished(event -> {
 
             try {
                 FXMLLoader loader = new FXMLLoader(
                         getClass().getResource(
-                                "/org/fxml/javafx_ui/login.fxml"
+                                "/org/fxml/javafx_ui/mainmenu.fxml"
                         )
                 );
 
-                Scene loginScene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
+                Scene mainMenuScene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
                 Stage stage = (Stage)
                         airplane.getScene().getWindow();
 
-                stage.setScene(loginScene);
+                stage.setScene(mainMenuScene);
                 stage.show();
 
             } catch (IOException e) {

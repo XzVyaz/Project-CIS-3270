@@ -12,6 +12,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -28,6 +29,8 @@ public class DashboardController {
 
     @FXML private Label welcomeLabel;
     @FXML private Button adminButton;
+    @FXML private VBox searchView;
+    @FXML private VBox bookingsView;
     @FXML private ComboBox<String> fromCityBox;
     @FXML private ComboBox<String> toCityBox;
     @FXML private DatePicker datePicker;
@@ -155,13 +158,34 @@ public class DashboardController {
         switchScene(event, "/org/fxml/javafx_ui/admin.fxml");
     }
 
+    @FXML
+    private void showSearchView() {
+        searchView.setVisible(true);
+        searchView.setManaged(true);
+        bookingsView.setVisible(false);
+        bookingsView.setManaged(false);
+    }
+
+    @FXML
+    private void showBookingsView() {
+        searchView.setVisible(false);
+        searchView.setManaged(false);
+        bookingsView.setVisible(true);
+        bookingsView.setManaged(true);
+    }
+
     private void switchScene(ActionEvent event, String fxmlPath) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(ReponsiveScene.createScaledScene(root, 600, 400, 900, 600));
-            stage.setWidth(900);
-            stage.setHeight(600);
+            boolean isDashboard = "/org/fxml/javafx_ui/dashboard.fxml".equals(fxmlPath);
+            double designWidth = isDashboard ? 1000 : 600;
+            double designHeight = isDashboard ? 660 : 400;
+            double sceneWidth = isDashboard ? 1000 : 900;
+            double sceneHeight = isDashboard ? 660 : 600;
+            stage.setScene(ReponsiveScene.createScaledScene(root, designWidth, designHeight, sceneWidth, sceneHeight));
+            stage.setWidth(sceneWidth);
+            stage.setHeight(sceneHeight);
             stage.show();
         } catch (IOException | NullPointerException e) {
             showAlert(Alert.AlertType.ERROR, "Navigation Error", "Could not load screen: " + fxmlPath);
