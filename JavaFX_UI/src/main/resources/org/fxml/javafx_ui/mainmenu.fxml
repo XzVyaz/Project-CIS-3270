@@ -6,14 +6,15 @@
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: WHITE;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.javafx_ui.MainMenuController">
     <children>
+        <ImageView fitHeight="161.0" fitWidth="288.0" layoutX="156.0" layoutY="59.0" mouseTransparent="true" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../../../images/LOGO.png" />
+            </image>
+        </ImageView>
+
         <Label layoutX="215.0" layoutY="155.0" text="Book your next flight in minutes" />
 
         <Button layoutX="175.0" layoutY="200.0" onAction="#goToLogin" prefWidth="250.0" style="-fx-background-color: #79a3c9; -fx-text-fill: white;" text="Login" />
         <Button layoutX="175.0" layoutY="250.0" onAction="#goToRegister" prefWidth="250.0" text="Register" />
-      <ImageView fitHeight="161.0" fitWidth="288.0" layoutX="156.0" layoutY="59.0" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../images/LOGO.png" />
-         </image>
-      </ImageView>
     </children>
 </AnchorPane>
