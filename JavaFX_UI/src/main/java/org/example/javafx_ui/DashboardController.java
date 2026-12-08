@@ -192,7 +192,7 @@ public class DashboardController {
             double designHeight = isDashboard ? 660 : 400;
             double sceneWidth = isDashboard ? 1000 : 900;
             double sceneHeight = isDashboard ? 660 : 600;
-            stage.setScene(ReponsiveScene.createScaledScene(root, designWidth, designHeight, sceneWidth, sceneHeight));
+            stage.setScene(ResponsiveScene.createScaledScene(root, designWidth, designHeight, sceneWidth, sceneHeight));
             stage.setWidth(sceneWidth);
             stage.setHeight(sceneHeight);
             stage.show();

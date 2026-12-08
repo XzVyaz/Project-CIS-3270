@@ -49,13 +49,12 @@ public class SplashController {
                         )
                 );
 
-                Scene mainMenuScene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
+                Scene mainMenuScene = ResponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
                 Stage stage = (Stage)
                         airplane.getScene().getWindow();
 
                 stage.setScene(mainMenuScene);
-                stage.show();
 
             } catch (IOException | NullPointerException e) {
                 Alert alert = new Alert(Alert.AlertType.ERROR);

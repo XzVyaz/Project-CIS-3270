@@ -26,7 +26,7 @@
         <Rectangle fx:id="loadingBar" arcHeight="8" arcWidth="8" fill="WHITE" height="8" layoutX="100" layoutY="280" width="0" />
 
         <!-- Airplane animation. -->
-        <ImageView fx:id="airplane" fitHeight="35" fitWidth="35" layoutX="83.0" layoutY="267.0" preserveRatio="true" rotate="90.0">
+        <ImageView fx:id="airplane" fitHeight="35" fitWidth="35" layoutX="85.0" layoutY="267.0" preserveRatio="true" rotate="90.0">
             <image>
                 <Image url="@../../../images/airplane.png" />
             </image>

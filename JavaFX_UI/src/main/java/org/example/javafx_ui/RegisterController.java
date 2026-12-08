@@ -132,7 +132,7 @@ public class RegisterController {
                     )
             );
 
-            Scene scene = ReponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
+            Scene scene = ResponsiveScene.createScaledScene(loader.load(), 600, 400, 900, 600);
 
             Stage stage = (Stage)
                     ((Node) event.getSource())
@@ -154,7 +154,7 @@ public class RegisterController {
                     getClass().getResource("/org/fxml/javafx_ui/mainmenu.fxml")
             );
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(ReponsiveScene.createScaledScene(root, 600, 400, 900, 600));
+            stage.setScene(ResponsiveScene.createScaledScene(root, 600, 400, 900, 600));
             stage.setWidth(900);
             stage.setHeight(600);
             stage.show();

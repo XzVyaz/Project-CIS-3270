@@ -29,7 +29,7 @@ public class MainMenuController {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             double designHeight = "/org/fxml/javafx_ui/register.fxml".equals(fxmlPath) ? 650 : 400;
-            stage.setScene(ReponsiveScene.createScaledScene(root, 600, designHeight, 900, 600));
+            stage.setScene(ResponsiveScene.createScaledScene(root, 600, designHeight, 900, 600));
             stage.setWidth(900);
             stage.setHeight(600);
             stage.show();
